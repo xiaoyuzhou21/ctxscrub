@@ -3,3 +3,6 @@ ctxscrub-demo/
 .ctxscrub/
 *.lock
 !Cargo.lock
+app/src-tauri/target/
+app/src-tauri/binaries/ctxscrub-*
+!app/src-tauri/Cargo.lock

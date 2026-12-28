@@ -19,7 +19,18 @@ ctxscrub 不是又一个记忆库（memory store 存/取已经挤满了），它
 
 [English README](README.en.md) · [规范 ctxscrub/1](docs/ctxscrub-1.md) · [vet 规范套件](https://github.com/xiaoyuzhou21/vetkit/blob/main/docs/specs.md) · [实测 BENCH.md](BENCH.md) · [更新日志](CHANGELOG.md)
 
-## 安装
+## 下载（普通用户下这个）
+
+不用命令行：去 [Releases](https://github.com/xiaoyuzhou21/ctxscrub/releases) 最新版同一页，
+macOS（Apple 芯片）下 `.dmg`，Windows 下 `-setup.exe`（或 `.msi`），
+Linux 下 `.deb`（Debian/Ubuntu）或 `.AppImage`（其他发行版）。
+这是可视化 App：粘贴或拖入上下文条目/账本文件，六规则扫描体检，中文默认。
+`tar.gz`/`zip` 是开发者/命令行版，普通用户不用下。
+下载后用同页 `SHA256SUMS.txt` 核对（覆盖全部资产）。未签名/未公证，
+首次打开被拦时 macOS 右键 App 选「打开」、Windows 点「仍要运行」。
+详见 [app/README.md](app/README.md)。
+
+## 安装（开发者 / 命令行）
 
 一句话让你的 AI 安装：从 https://github.com/xiaoyuzhou21/ctxscrub 安装 ctxscrub（下载对应平台压缩包，核对 SHA256SUMS.txt，放进 PATH）。
 

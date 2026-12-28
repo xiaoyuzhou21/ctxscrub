@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ctxscrub · 上下文进门之前，先体检</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>ctxscrub</h1>
+    <p id="tagline">上下文进门之前，先体检——六规则扫描，本地运行不上传</p>
+  </div>
+  <button id="langBtn" type="button">EN</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2 id="pasteTitle">粘贴体检</h2>
+    <p id="pasteHint" class="hint">粘贴候选上下文条目：JSONL（每行一个 JSON，含 id/kind/text/scope/source）原样扫描；纯文本则每行按「低信任外部数据」包装，查有没有冒充指令的注入句。</p>
+    <textarea id="input" rows="8" spellcheck="false" placeholder='{"id":"ok-1","kind":"fact","text":"当前版本是 2.0","scope":"proj-a","source":{"kind":"file","ref":"Cargo.toml@2.0"}}'></textarea>
+    <div class="row">
+      <label><span id="scopeLabel">作用域（可选）</span>
+        <input id="scope" type="text" placeholder="proj-a">
+      </label>
+      <button id="scanTextBtn" class="primary" type="button">开始扫描</button>
+      <button id="sampleBtn" type="button">填入示例</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 id="fileTitle">文件体检</h2>
+    <p id="fileHint" class="hint">把候选条目文件（.jsonl）或 ctxscrub 账本文件（ledger.jsonl）拖进窗口，或点按钮选文件。只读，不改你的文件。</p>
+    <div class="row">
+      <label><span id="modeLabel">文件类型</span>
+        <select id="fileMode">
+          <option value="candidates">候选条目文件</option>
+          <option value="ledger">账本文件</option>
+        </select>
+      </label>
+      <button id="pickBtn" class="primary" type="button">选文件扫描</button>
+      <button id="verifyBtn" type="button">校验账本（哈希链）</button>
+    </div>
+    <p id="filePath" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <h2 id="moreTitle">先看看效果</h2>
+    <div class="row">
+      <button id="demoBtn" type="button">运行污染场景演示</button>
+      <button id="benchBtn" type="button">运行合成基准 bench</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <h2 id="resultTitle">结果</h2>
+    <p><span id="exitBadge" class="badge"></span> <span id="summary"></span></p>
+    <ul id="findings"></ul>
+    <details>
+      <summary id="rawLabel">原始输出 / 命令</summary>
+      <pre id="raw"></pre>
+    </details>
+  </section>
+  <p id="error" class="error" hidden></p>
+</main>
+
+<div id="dropOverlay" hidden><p id="dropText">松手，开始体检</p></div>
+<script src="main.js"></script>
+</body>
+</html>
