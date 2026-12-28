@@ -96,3 +96,8 @@ MCP 工具：`ctx_assert / ctx_supersede / ctx_query_active / ctx_retract / ctx_
 - 账本是本地 JSONL 文件，无账号、无网络、无遥测。
 
 MIT © xiaoyuzhou21
+
+## MCP Registry
+
+- MCP Registry name: `mcp-name: io.github.xiaoyuzhou21/ctxscrub`
+- 作为 MCP 服务器运行 / Run as an MCP server (stdio): `ctxscrub mcp`
