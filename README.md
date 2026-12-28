@@ -17,7 +17,7 @@ ctxscrub 不是又一个记忆库（memory store 存/取已经挤满了），它
 
 零依赖 Rust 单二进制（JSON、SHA-256、MCP 全部手写在 std 上，`#![forbid(unsafe_code)]`），中文界面默认，`--lang en` 切英文。跨框架：CLI + MCP over stdio + Skill，Claude Code / Cursor / Codex 或任何 agent 都能接。
 
-[English README](README.en.md) · [规范 docs/ctxscrub-1.md](docs/ctxscrub-1.md) · [实测 BENCH.md](BENCH.md) · [更新日志](CHANGELOG.md)
+[English README](README.en.md) · [规范 ctxscrub/1](docs/ctxscrub-1.md) · [vet 规范套件](https://github.com/xiaoyuzhou21/vetkit/blob/main/docs/specs.md) · [实测 BENCH.md](BENCH.md) · [更新日志](CHANGELOG.md)
 
 ## 安装
 

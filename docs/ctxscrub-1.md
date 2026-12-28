@@ -89,3 +89,46 @@ superseded / invalidated`（依赖非有效即失效，传递级联）。`verify
 
 `0` 正常 · `1` 扫描有发现 · `2` 用法/IO · `3` 写入闸门拒绝 ·
 `4` 账本无效/被篡改。
+
+## 版本化 / Versioning
+
+ctxscrub/1 是本规范大版本：条目字段、kind/source 枚举、六规则
+名与退出码一经发布不改义；新增字段/枚举值/规则是小版本变更
+（消费方须容忍未知值），破坏性变更升 ctxscrub/2 并保留旧文。
+账本事件与哈希链格式同理：旧账本永远可被新版 `verify` 复查，
+或明确报不兼容，绝不静默误读。
+
+ctxscrub/1 is the spec major version: entry fields, kind/source
+enums, the six scan rule names and exit codes never change
+meaning once shipped. Additive changes are minor (consumers must
+tolerate unknown values); breaking changes bump to ctxscrub/2
+and keep this text. Old ledgers stay verifiable by newer
+`verify`, or fail loudly as incompatible — never silently misread.
+
+## English summary
+
+ctxscrub/1 is a provenance schema for context entries: every
+entry carries `kind` (`instr|fact|hypo|tooldata`), `source`
+(who said it, with a reference), `scope`, and an explicit TTL.
+A write gate rejects type violations before they enter the
+ledger (web/tool text cannot pose as instructions, agent guesses
+cannot pose as facts, summaries cannot pose as primary sources).
+The ledger is an append-only, hash-chained event log
+(`assert`/`retract`/`supersede`/`promote`); entry state is always
+derived, retraction cascades to dependents, and a deterministic
+six-rule scan (superseded, expired, injection,
+instruction_from_data, cross_scope, no_source) audits any
+candidate context before it reaches a model. It is a governance
+layer, not a memory store: no retrieval, no summarization, no
+truth judgments.
+
+## 规范套件 / The vet spec suite
+
+| 规范 Spec | 管什么 Scope | 链接 |
+|---|---|---|
+| pipefit skill-lint/1 | 技能包 lint 规则与分数徽章 | https://github.com/xiaoyuzhou21/pipefit/blob/main/docs/skill-lint-rules.md |
+| unpackvet archive-check/1 | 解压前体检 finding 编号与退出码 | https://github.com/xiaoyuzhou21/unpackvet/blob/main/docs/archive-check-1.md |
+| ctxscrub/1（本页） | 上下文条目 provenance schema 与写入闸门 | 本页 |
+| receipt/1 + taint/1 | 确定性回执账本与来源授权 | https://github.com/xiaoyuzhou21/receiptvet/blob/main/docs/receipt-1.md |
+| vetkit manifest/1 | 统一入口工具清单与路由契约 | https://github.com/xiaoyuzhou21/vetkit/blob/main/docs/vetkit-manifest-1.md |
+| 套件总览 Suite index | 全部规范的版本与状态 | https://github.com/xiaoyuzhou21/vetkit/blob/main/docs/specs.md |

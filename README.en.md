@@ -40,7 +40,7 @@ Zero-dependency Rust, single binary (JSON, SHA-256 and MCP hand-written
 on std, `#![forbid(unsafe_code)]`). Chinese interface by default,
 `--lang en` for English. Cross-framework: CLI + MCP over stdio + Skill.
 
-[中文说明](README.md) · [Spec](docs/ctxscrub-1.md) · [Benchmark](BENCH.md) · [Changelog](CHANGELOG.md)
+[中文说明](README.md) · [Spec ctxscrub/1](docs/ctxscrub-1.md) · [Vet spec suite](https://github.com/xiaoyuzhou21/vetkit/blob/main/docs/specs.md) · [Benchmark](BENCH.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 
