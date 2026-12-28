@@ -1,5 +1,10 @@
 # ctxscrub — 跨框架上下文治理中间件
 
+> 🧭 **统一入口**：这个小工具现在收在 [vetkit](https://github.com/xiaoyuzhou21/vetkit) 一个入口里
+> （一个二进制 + 一个 MCP 服务器 + 一个路由 Skill，全部工具清单与安装方法都在里面）。
+> 本仓保留、照常可用，维护降频为周巡检，修 bug 和真实反馈照样欢迎。
+> 主线在 [pipefit](https://github.com/xiaoyuzhou21/pipefit)，主推 [unpackvet](https://github.com/xiaoyuzhou21/unpackvet)。
+
 **你的 Agent 不是变笨了，是被上下文毒死了。** 过期事实、错误结论、工具注入、跨项目串话、摘要失真——污染不是"上下文太长"，是**无类型、无来源、无时效、无作用域的文本混装**。
 
 ctxscrub 不是又一个记忆库（memory store 存/取已经挤满了），它是**治理层**：
