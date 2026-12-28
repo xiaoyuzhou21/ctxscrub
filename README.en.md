@@ -1,7 +1,7 @@
 # ctxscrub — cross-framework context governance for agents
 
 > 🧭 **One entry point**: this tool is now collected under
-> [vetkit](https://github.com/xiaoyuzhou21/vetkit) (one binary + one MCP server +
+> [guardvet](https://github.com/xiaoyuzhou21/guardvet) (formerly vetkit) (one binary + one MCP server +
 > one routing Skill, with the full tool index and install guide).
 > This repo stays and remains usable; maintenance is now a slower weekly pass —
 > bug fixes and real-world reports still welcome. Main line:
@@ -40,7 +40,7 @@ Zero-dependency Rust, single binary (JSON, SHA-256 and MCP hand-written
 on std, `#![forbid(unsafe_code)]`). Chinese interface by default,
 `--lang en` for English. Cross-framework: CLI + MCP over stdio + Skill.
 
-[中文说明](README.md) · [Spec ctxscrub/1](docs/ctxscrub-1.md) · [Vet spec suite](https://github.com/xiaoyuzhou21/vetkit/blob/main/docs/specs.md) · [Benchmark](BENCH.md) · [Changelog](CHANGELOG.md)
+[中文说明](README.md) · [Spec ctxscrub/1](docs/ctxscrub-1.md) · [Vet spec suite](https://github.com/xiaoyuzhou21/guardvet/blob/main/docs/specs.md) · [Benchmark](BENCH.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 

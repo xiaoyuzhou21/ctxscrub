@@ -1,6 +1,6 @@
 # ctxscrub — 跨框架上下文治理中间件
 
-> 🧭 **统一入口**：这个小工具现在收在 [vetkit](https://github.com/xiaoyuzhou21/vetkit) 一个入口里
+> 🧭 **统一入口**：这个小工具现在收在 [守验 guardvet](https://github.com/xiaoyuzhou21/guardvet)（曾用名 vetkit）一个入口里
 > （一个二进制 + 一个 MCP 服务器 + 一个路由 Skill，全部工具清单与安装方法都在里面）。
 > 本仓保留、照常可用，维护降频为周巡检，修 bug 和真实反馈照样欢迎。
 > 主线在 [pipefit](https://github.com/xiaoyuzhou21/pipefit)，主推 [unpackvet](https://github.com/xiaoyuzhou21/unpackvet)。
@@ -17,7 +17,7 @@ ctxscrub 不是又一个记忆库（memory store 存/取已经挤满了），它
 
 零依赖 Rust 单二进制（JSON、SHA-256、MCP 全部手写在 std 上，`#![forbid(unsafe_code)]`），中文界面默认，`--lang en` 切英文。跨框架：CLI + MCP over stdio + Skill，Claude Code / Cursor / Codex 或任何 agent 都能接。
 
-[English README](README.en.md) · [规范 ctxscrub/1](docs/ctxscrub-1.md) · [vet 规范套件](https://github.com/xiaoyuzhou21/vetkit/blob/main/docs/specs.md) · [实测 BENCH.md](BENCH.md) · [更新日志](CHANGELOG.md)
+[English README](README.en.md) · [规范 ctxscrub/1](docs/ctxscrub-1.md) · [vet 规范套件](https://github.com/xiaoyuzhou21/guardvet/blob/main/docs/specs.md) · [实测 BENCH.md](BENCH.md) · [更新日志](CHANGELOG.md)
 
 ## 下载（普通用户下这个）
 
@@ -113,10 +113,10 @@ MCP 工具：`ctx_assert / ctx_supersede / ctx_query_active / ctx_retract / ctx_
 
 MIT © xiaoyuzhou21
 
-## MCP Registry## CI / pre-commit 门禁
+## CI / pre-commit 门禁
 
 - pre-commit 钩子（候选/账本提交前扫描）：[docs/pre-commit.md](docs/pre-commit.md)
-- GitHub Actions / GitLab CI 模板（上下文扫描 + 全家桶）：[vetkit CI 模板包](https://github.com/xiaoyuzhou21/vetkit/tree/main/examples/ci)
+- GitHub Actions / GitLab CI 模板（上下文扫描 + 全家桶）：[guardvet CI 模板包](https://github.com/xiaoyuzhou21/guardvet/tree/main/examples/ci)
 
 
 

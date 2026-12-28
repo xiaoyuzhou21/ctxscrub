@@ -27,7 +27,7 @@ repos:
 `ledger.jsonl` 的，用 `files:` 在你自己的配置里覆盖匹配规则。
 
 CI 里同款门禁见
-[vetkit 的 CI 模板包](https://github.com/xiaoyuzhou21/vetkit/tree/main/examples/ci)。
+[guardvet 的 CI 模板包](https://github.com/xiaoyuzhou21/guardvet/tree/main/examples/ci)。
 
 ## English
 
@@ -54,4 +54,4 @@ repos:
 Then `pre-commit install`. If your files are named differently,
 override `files:` in your own config.
 
-Same gate in CI: [vetkit's CI template pack](https://github.com/xiaoyuzhou21/vetkit/tree/main/examples/ci).
+Same gate in CI: [guardvet's CI template pack](https://github.com/xiaoyuzhou21/guardvet/tree/main/examples/ci).
