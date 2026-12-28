@@ -102,7 +102,12 @@ MCP 工具：`ctx_assert / ctx_supersede / ctx_query_active / ctx_retract / ctx_
 
 MIT © xiaoyuzhou21
 
-## MCP Registry
+## MCP Registry## CI / pre-commit 门禁
+
+- pre-commit 钩子（候选/账本提交前扫描）：[docs/pre-commit.md](docs/pre-commit.md)
+- GitHub Actions / GitLab CI 模板（上下文扫描 + 全家桶）：[vetkit CI 模板包](https://github.com/xiaoyuzhou21/vetkit/tree/main/examples/ci)
+
+
 
 - MCP Registry name: `mcp-name: io.github.xiaoyuzhou21/ctxscrub`
 - 作为 MCP 服务器运行 / Run as an MCP server (stdio): `ctxscrub mcp`
