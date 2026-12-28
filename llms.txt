@@ -1,0 +1,36 @@
+# ctxscrub
+
+> Cross-framework context governance for agents — not a memory store.
+> Provenance schema (kind instr/fact/hypo/tooldata, source, scope,
+> explicit TTL), a write gate that rejects instruction-from-data and
+> hypo-as-fact, a revocable hash-chained ledger with dependency
+> cascade invalidation, a six-rule pollution scan, and
+> snapshot/verify/explain. Zero-dependency Rust, MIT, Chinese
+> interface by default (--lang en), MCP over stdio.
+
+Install: download the release archive for your platform from
+https://github.com/xiaoyuzhou21/ctxscrub/releases, verify against
+SHA256SUMS.txt, put the `ctxscrub` binary on PATH. Or run install.sh
+(Linux/macOS) / install.ps1 (Windows) from the repository root, or
+`cargo install ctxscrub` from crates.io.
+
+Key commands: `ctxscrub demo`, `ctxscrub assert --kind fact --text ...
+--scope PROJECT --source-kind file --source-ref REF --ttl 7d`,
+`ctxscrub query --scope PROJECT`, `ctxscrub retract ID --reason WHY`,
+`ctxscrub supersede OLD --kind ...`, `ctxscrub promote ID --evidence REF`,
+`ctxscrub scan [--scope PROJECT | --file candidates.jsonl]`,
+`ctxscrub snapshot --scope PROJECT`, `ctxscrub verify`,
+`ctxscrub explain ID`, `ctxscrub bench`, `ctxscrub mcp`,
+`ctxscrub schema`. Global flags: --json, --ledger PATH, --at TIME,
+--lang zh|en.
+
+Exit codes: 0 ok, 1 scan findings, 2 usage/IO, 3 write-gate
+rejection, 4 ledger invalid/tampered.
+
+Measured (synthetic labelled sets, `ctxscrub bench`): metadata-complete
+recall/precision 100%/100% (keyword baseline recall 16.7%); hard set
+33.3%/25.0%. The bottleneck is write-time tagging, not the scanner.
+
+Docs: README.md (中文), README.en.md (English), docs/ctxscrub-1.md
+(spec), BENCH.md, skills/ctxscrub/SKILL.md (agent skill).
+Sibling tools: receiptvet (exit receipts), ingestvet, pipefit, descfit.

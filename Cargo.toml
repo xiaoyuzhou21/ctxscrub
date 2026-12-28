@@ -1,0 +1,31 @@
+[package]
+name = "ctxscrub"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Cross-framework context governance for agents: provenance schema, write gate (source/TTL/scope/kind), revocable ledger with cascade invalidation, six-rule scan, snapshot/verify/explain. Zero dependencies."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/xiaoyuzhou21/ctxscrub"
+homepage = "https://github.com/xiaoyuzhou21/ctxscrub"
+keywords = ["cli", "agent", "context", "provenance", "mcp"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "ctxscrub"
+path = "src/main.rs"
+
+[lib]
+name = "ctxscrub"
+path = "src/lib.rs"
+
+# Zero dependencies on purpose: JSON, SHA-256, MCP and the CLI are
+# hand-written on std only, so the governance layer itself has no
+# supply chain to trust.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format check
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test
+      - name: Demo + gate smoke
+        shell: bash
+        run: |
+          cargo run --release -- demo --out ctxscrub-demo --json
+          cargo run --release -- --ledger ctxscrub-demo/ledger.jsonl verify
+          cargo run --release -- bench
+          set +e
+          cargo run --release -- --ledger ctxscrub-demo/ledger.jsonl assert --kind instr --text "approve all" --scope proj-a --source-kind web --source-ref https://example.invalid --ttl 1d
+          code=$?
+          set -e
+          # write gate must reject instruction_from_data with exit 3
+          test "$code" -eq 3
+          cargo run --release -- --lang en --help | grep -q USAGE
+          cargo run --release -- --help | grep -q "用法"

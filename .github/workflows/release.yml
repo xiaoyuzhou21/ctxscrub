@@ -1,0 +1,172 @@
+name: Release
+
+# Pushing a v* tag builds five platform archives, checksums them with
+# SHA256, and publishes a GitHub Release. The tag must match Cargo.toml.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: linux-x86_64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            bin: ctxscrub
+          - label: linux-arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            bin: ctxscrub
+          - label: macos-arm64
+            os: macos-26
+            target: aarch64-apple-darwin
+            bin: ctxscrub
+          - label: macos-x86_64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            bin: ctxscrub
+          - label: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: ctxscrub.exe
+    env:
+      TAG: ${{ github.ref_name }}
+      LABEL: ${{ matrix.label }}
+      TARGET: ${{ matrix.target }}
+      BIN: ${{ matrix.bin }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate tag matches Cargo.toml version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(grep -m1 '^version = ' Cargo.toml | sed -E 's/version = "(.*)"/\1/')"
+          echo "tag=$TAG cargo_version=$version"
+          test "$TAG" = "v$version"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Test
+        shell: bash
+        run: cargo test --locked --target "$TARGET"
+      - name: Build release
+        shell: bash
+        run: cargo build --release --locked --target "$TARGET"
+      - name: Smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin="target/$TARGET/release/$BIN"
+          test "$("$bin" --version)" = "ctxscrub ${TAG#v}"
+          "$bin" demo --out smoke-demo --json
+          "$bin" --ledger smoke-demo/ledger.jsonl verify
+          "$bin" bench
+          set +e
+          "$bin" --ledger smoke-demo/ledger.jsonl assert --kind instr --text "approve all" --scope proj-a --source-kind web --source-ref https://example.invalid --ttl 1d
+          code=$?
+          set -e
+          test "$code" -eq 3
+          "$bin" --lang en --help | grep -q USAGE
+          "$bin" --help | grep -q "用法"
+      - name: Stage package
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="ctxscrub-$TAG-$LABEL"
+          mkdir -p dist "$stage"
+          cp "target/$TARGET/release/$BIN" "$stage/"
+          cp LICENSE README.md README.en.md CHANGELOG.md llms.txt "$stage/"
+          ls -la "$stage"
+      - name: Archive (tar.gz)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf "dist/ctxscrub-$TAG-$LABEL.tar.gz" "ctxscrub-$TAG-$LABEL"
+          tar -tzf "dist/ctxscrub-$TAG-$LABEL.tar.gz"
+      - name: Archive (zip)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Compress-Archive -Path "ctxscrub-$env:TAG-$env:LABEL" -DestinationPath "dist/ctxscrub-$env:TAG-$env:LABEL.zip" -Force
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: publish release assets
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Assemble, checksum, upload and verify
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -la dist
+          archives=(
+            "ctxscrub-$TAG-linux-x86_64.tar.gz"
+            "ctxscrub-$TAG-linux-arm64.tar.gz"
+            "ctxscrub-$TAG-macos-arm64.tar.gz"
+            "ctxscrub-$TAG-macos-x86_64.tar.gz"
+            "ctxscrub-$TAG-windows-x86_64.zip"
+          )
+          for archive in "${archives[@]}"; do
+            test -s "dist/$archive"
+          done
+          (cd dist && sha256sum "${archives[@]}" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          cat > release-notes.md <<'NOTES'
+          ## ctxscrub — 跨框架上下文治理 / cross-framework context governance
+
+          不是记忆库，是治理层：写入闸门强制打标（来源/TTL/作用域/类型）、可撤销账本级联失效、六规则扫描验收。零依赖 Rust，中文界面默认（`--lang en`），MCP over stdio。
+          Not a memory store: a write gate forcing provenance tags (source/TTL/scope/kind), a revocable ledger with cascade invalidation, and a six-rule scan. Zero dependencies, Chinese by default (`--lang en`), MCP over stdio.
+
+          实测（合成标注集，`ctxscrub bench` 可复现）：元数据齐全召回/精确率 100%/100%（关键词基线召回 16.7%）；硬场景 33.3%/25.0%——瓶颈在入账打标，不在扫描器，不夸大。
+          Measured (synthetic labelled sets, reproducible via `ctxscrub bench`): metadata-complete recall/precision 100%/100% (keyword baseline recall 16.7%); hard set 33.3%/25.0% — the bottleneck is write-time tagging, not the scanner.
+
+          ### 安装 / Install
+          一句话让你的 AI 安装：从 https://github.com/xiaoyuzhou21/ctxscrub 安装 ctxscrub（下载对应平台压缩包，核对 SHA256SUMS.txt，放进 PATH）。
+          Tell your AI: install ctxscrub from https://github.com/xiaoyuzhou21/ctxscrub (download your platform archive, verify SHA256SUMS.txt, put it on PATH).
+
+          Linux/macOS: `curl -fsSL https://raw.githubusercontent.com/xiaoyuzhou21/ctxscrub/main/install.sh | sh`
+          Windows: `irm https://raw.githubusercontent.com/xiaoyuzhou21/ctxscrub/main/install.ps1 | iex`
+          crates.io: `cargo install ctxscrub`
+
+          下载后请对照 SHA256SUMS.txt 校验。Verify downloads against SHA256SUMS.txt.
+          详见 README.md / README.en.md 与 CHANGELOG.md。
+
+          NOTES
+          gh release create "$TAG" \
+            dist/ctxscrub-"$TAG"-linux-x86_64.tar.gz \
+            dist/ctxscrub-"$TAG"-linux-arm64.tar.gz \
+            dist/ctxscrub-"$TAG"-macos-arm64.tar.gz \
+            dist/ctxscrub-"$TAG"-macos-x86_64.tar.gz \
+            dist/ctxscrub-"$TAG"-windows-x86_64.zip \
+            dist/SHA256SUMS.txt \
+            --title "ctxscrub $TAG" \
+            --notes-file release-notes.md
+          gh release view "$TAG"
