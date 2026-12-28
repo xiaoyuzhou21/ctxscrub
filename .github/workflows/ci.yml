@@ -40,4 +40,4 @@ jobs:
           # write gate must reject instruction_from_data with exit 3
           test "$code" -eq 3
           cargo run --release -- --lang en --help | grep -q USAGE
-          cargo run --release -- --help | grep -q "用法"
+          cargo run --release -- --lang zh --help | grep -q "用法"

@@ -1,6 +1,6 @@
 [package]
 name = "ctxscrub"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.74"
 description = "Cross-framework context governance for agents: provenance schema, write gate (source/TTL/scope/kind), revocable ledger with cascade invalidation, six-rule scan, snapshot/verify/explain. Zero dependencies."

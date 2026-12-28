@@ -1,5 +1,18 @@
 # Changelog / 更新日志
 
+## 0.1.1 — 2026-12-28
+
+- 修复英文 locale 机器（如 macOS/Windows CI）上测试与发布 smoke
+  断言中文界面的问题：界面按设计随系统语言切换，测试固定
+  `CTXSCRUB_LANG=zh` 并新增 en/zh locale 回归测试，CI/Release
+  smoke 改用 `--lang zh` 验中文帮助。功能行为不变。
+- Fix tests and release smoke asserting Chinese UI on
+  English-locale machines (e.g. macOS/Windows CI): the UI follows
+  the system locale by design, so tests now pin
+  `CTXSCRUB_LANG=zh` with a new en/zh locale regression test, and
+  CI/release smoke checks Chinese help via `--lang zh`. No
+  functional behaviour change.
+
 ## 0.1.0 — 2026-12-28
 
 首版。跨框架上下文治理中间件：不是记忆库，是治理层。

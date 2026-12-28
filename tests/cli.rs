@@ -25,11 +25,22 @@ impl Drop for Dir {
 }
 
 fn run(ledger: &str, args: &[&str]) -> (i32, String) {
-    let out = Command::new(bin())
-        .args(["--ledger", ledger])
-        .args(args)
-        .output()
-        .unwrap();
+    // Pin the interface language: CI runners default to an English
+    // locale, which (by design) switches the UI to English, while
+    // these assertions check the Chinese default wording.
+    run_env(ledger, args, &[("CTXSCRUB_LANG", "zh")])
+}
+
+fn run_env(ledger: &str, args: &[&str], envs: &[(&str, &str)]) -> (i32, String) {
+    let mut cmd = Command::new(bin());
+    cmd.args(["--ledger", ledger]).args(args);
+    for var in ["CTXSCRUB_LANG", "LC_ALL", "LC_MESSAGES", "LANG"] {
+        cmd.env_remove(var);
+    }
+    for (k, v) in envs {
+        cmd.env(k, v);
+    }
+    let out = cmd.output().unwrap();
     (
         out.status.code().unwrap_or(-1),
         format!(
@@ -394,4 +405,62 @@ fn english_and_bench() {
     let (c, o) = run(&l, &["--json", "bench"]);
     assert_eq!(c, 0, "{o}");
     assert!(o.contains("\"recall\": 1"), "{o}");
+}
+
+#[test]
+fn locale_detection_en_and_zh() {
+    // Regression: an English-locale machine (e.g. macOS/Windows CI
+    // runners) must get the English UI, a Chinese locale the Chinese
+    // UI, with no --lang flag involved.
+    let d = Dir::new("locale-en");
+    let l = d.ledger();
+    let (c, o) = run_env(
+        &l,
+        &[
+            "assert",
+            "--kind",
+            "fact",
+            "--text",
+            "version 1",
+            "--scope",
+            "proj-a",
+            "--source-kind",
+            "file",
+            "--source-ref",
+            "Cargo.toml",
+            "--ttl",
+            "30d",
+            "--id",
+            "v1",
+        ],
+        &[("LANG", "en_US.UTF-8")],
+    );
+    assert_eq!(c, 0, "{o}");
+    assert!(o.contains("asserted v1"), "{o}");
+
+    let d = Dir::new("locale-zh");
+    let l = d.ledger();
+    let (c, o) = run_env(
+        &l,
+        &[
+            "assert",
+            "--kind",
+            "fact",
+            "--text",
+            "version 1",
+            "--scope",
+            "proj-a",
+            "--source-kind",
+            "file",
+            "--source-ref",
+            "Cargo.toml",
+            "--ttl",
+            "30d",
+            "--id",
+            "v1",
+        ],
+        &[("LANG", "zh_CN.UTF-8")],
+    );
+    assert_eq!(c, 0, "{o}");
+    assert!(o.contains("已入账"), "{o}");
 }
